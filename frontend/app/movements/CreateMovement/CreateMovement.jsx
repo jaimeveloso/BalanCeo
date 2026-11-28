@@ -6,10 +6,7 @@ import Input from "@/components/ui/Input/Input"
 import Select from "@/components/ui/Select/Select"
 import { FinanceContext } from "@/context/FinanceContext"
 import { expenseCategories, incomeCategories } from "@/app/config/categories"
-import {
-  BACKEND_CALL_TIME,
-  BANNER_VISIBLE_TIME,
-} from "@/app/config/callTimes"
+import { BACKEND_CALL_TIME, BANNER_VISIBLE_TIME } from "@/app/config/callTimes"
 
 function CreateMovement() {
   const [title, setTitle] = useState("")
@@ -18,14 +15,8 @@ function CreateMovement() {
   const [money, setMoney] = useState("")
   const [date, setDate] = useState("")
   const [typeOfMovement, setTypeOfMovement] = useState("expense")
-  const {
-    addMovement,
-    movementId,
-    setAddedMovementBanner,
-    loading,
-    setLoading,
-    setOpenCreate,
-  } = useContext(FinanceContext)
+  const { addMovement, movementId, setAddedMovementBanner, loading, setLoading, setOpenCreate } =
+    useContext(FinanceContext)
   const [errors, setErrors] = useState({})
   const clearError = (field) =>
     setErrors((prev) => (prev[field] ? { ...prev, [field]: false } : prev))
@@ -36,7 +27,6 @@ function CreateMovement() {
       title: !title.trim(),
       category: !category,
       money: !money.trim() || !Number.isFinite(amount) || amount <= 0,
-      date: !date,
     }
     setErrors(newErrors)
     if (Object.values(newErrors).some(Boolean)) return
@@ -128,10 +118,7 @@ function CreateMovement() {
             Gasto
           </Button>
         </div>
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-3 dark:text-slate-100"
-        >
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3 dark:text-slate-100">
           <div className="flex flex-col items-center mb-2">
             <Input
               text="Título"
@@ -199,7 +186,6 @@ function CreateMovement() {
                   setDate(event.target.value)
                   clearError("date")
                 }}
-                hasError={errors.date}
                 value={date}
               />
             </div>
