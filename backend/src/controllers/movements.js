@@ -12,8 +12,8 @@ const getAll = asyncHandler(async (req, res) => {
 })
 
 const getById = asyncHandler(async (req, res) => {
-  const movementId = req.params.id
-  const userId = req.user.id
+  const { id: movementId } = req.params
+  const { id: userId } = req.user
   const movement = await Movement.findOne({ _id: movementId, userId: userId })
   if (!movement) {
     return res.status(404).json({ error: "Movement does not exist" })
@@ -36,28 +36,26 @@ const create = asyncHandler(async (req, res) => {
 })
 
 const update = asyncHandler(async (req, res) => {
-  const movementId = req.params.id
-  const userId = req.user.id
+  const { id: movementId } = req.params
+  const { id: userId } = req.user
   const movement = await Movement.findOne({ _id: movementId, userId: userId })
   if (!movement) {
     return res.status(404).json({ error: "Movement does not exist" })
   }
   const { title, description, category, amountCents, date } = req.body
-  if (title !== undefined) movement.title = title
-  if (description !== undefined) movement.description = description
-  if (category !== undefined) {
-    movement.category = category
-    movement.type = getType(category)
-  }
-  if (amountCents !== undefined) movement.amountCents = amountCents
-  if (date !== undefined) movement.date = date
+  movement.title = title
+  movement.description = description
+  movement.category = category
+  movement.type = getType(category)
+  movement.amountCents = amountCents
+  movement.date = date
   await movement.save()
   return res.status(200).json(movement)
 })
 
 const remove = asyncHandler(async (req, res) => {
-  const movementId = req.params.id
-  const userId = req.user.id
+  const { id: movementId } = req.params
+  const { id: userId } = req.user
   const movement = await Movement.findOneAndDelete({ _id: movementId, userId: userId })
   if (!movement) {
     return res.status(404).json({ error: "Movement does not exist" })

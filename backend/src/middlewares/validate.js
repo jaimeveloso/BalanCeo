@@ -1,3 +1,5 @@
+const categories = require("../config/categories")
+
 const required = () => (value) => {
   if (value === null || value === undefined || value === "") {
     return "Requirement error"
@@ -13,6 +15,9 @@ const minLength = (min) => (value) => {
 }
 
 const maxLength = (max) => (value) => {
+  if (value === null || value === undefined) {
+    return null
+  }
   if (value.length > max) {
     return `Maximum length is ${max}`
   }
@@ -23,6 +28,27 @@ const isEmail = () => (value) => {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   if (!regex.test(value)) {
     return "Invalid email"
+  }
+  return null
+}
+
+const isPositiveNumber = () => (value) => {
+  if (!Number.isInteger(value) || value <= 0) {
+    return `${value} must not have decimals and must be a positive number`
+  }
+  return null
+}
+
+const isCategory = () => (value) => {
+  if (!Object.values(categories).flat().includes(value)) {
+    return `Category ${value} does not exist`
+  }
+  return null
+}
+
+const isDate = () => (value) => {
+  if (new Date(value).toString() === "Invalid Date") {
+    return "Invalid date"
   }
   return null
 }
@@ -62,6 +88,15 @@ const loginSchema = {
   email: [required(), isEmail()],
   password: [required(), minLength(6)],
 }
+
+const movementSchema = {
+  title: [required(), maxLength(100)],
+  description: [maxLength(500)],
+  category: [required(), isCategory()],
+  amountCents: [required(), isPositiveNumber()],
+  date: [required(), isDate()],
+}
+
 module.exports = {
   validate,
   validateBody,
@@ -71,4 +106,8 @@ module.exports = {
   isEmail,
   registerSchema,
   loginSchema,
+  movementSchema,
+  isPositiveNumber,
+  isCategory,
+  isDate,
 }
