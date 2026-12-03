@@ -8,6 +8,10 @@
 > Trello del proyecto
 > https://trello.com/b/alUyyEbH/balanceo
 
+> [!NOTE]
+> Url de la app
+> https://balanceo-delta.vercel.app/
+
 ## 🧩 Descripción
 
 Construirás una **aplicación React** que consuma una o varias **APIs externas** para mostrar datos dinámicos e interactuar con ellos.
