@@ -41,7 +41,7 @@ function Switch() {
         document.documentElement.classList.toggle("dark")
         setIsDark(!isDark)
       }}
-      className={`relative w-16 h-8 rounded-full border shadow-inner transition-colors duration-500 hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${
+      className={`relative w-[60px] h-[30px] md:w-16 md:h-8 rounded-full border shadow-inner transition-colors duration-500 hover:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${
         isDark
           ? "bg-gradient-to-r from-slate-700 to-indigo-900 border-slate-600"
           : "bg-gradient-to-r from-sky-300 to-blue-400 border-white/40"
@@ -59,7 +59,7 @@ function Switch() {
       />
       <span
         className={`absolute top-[3px] left-[3px] size-6 rounded-full bg-white shadow-md flex items-center justify-center transition-transform duration-500 ease-out ${
-          isDark ? "translate-x-8" : "translate-x-0"
+          isDark ? "translate-x-[28px] md:translate-x-8" : "translate-x-0"
         }`}
       >
         {isDark ? (

@@ -15,7 +15,7 @@ function MovementsSection() {
         Movimientos
       </h2>
 
-      <div className="w-full bg-white border border-slate-200 shadow-sm rounded-2xl flex flex-col gap-3 p-6 transition-all group-hover:shadow-md group-hover:border-blue-300 dark:bg-slate-800 dark:border-slate-700 dark:group-hover:border-blue-400/50">
+      <div className="w-full bg-white border border-slate-200 shadow-sm rounded-2xl flex flex-col gap-3 p-4 sm:p-6 transition-all group-hover:shadow-md group-hover:border-blue-300 dark:bg-slate-800 dark:border-slate-700 dark:group-hover:border-blue-400/50">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Últimos movimientos
         </p>
@@ -28,10 +28,10 @@ function MovementsSection() {
             {formData.slice(-3).map((data) => (
               <div
                 key={data.id}
-                className={`flex justify-between items-center px-4 py-4 rounded-xl border ${movementTone(data.money)}`}
+                className={`flex justify-between items-center gap-3 px-4 py-4 rounded-xl border ${movementTone(data.money)}`}
               >
-                <p className="font-medium">{data.title}</p>
-                <p className="font-semibold tabular-nums">
+                <p className="font-medium min-w-0 truncate">{data.title}</p>
+                <p className="font-semibold tabular-nums shrink-0">
                   {formatMoney(data.money)}
                 </p>
               </div>

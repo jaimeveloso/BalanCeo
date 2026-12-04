@@ -30,7 +30,7 @@ function BudgetsSection() {
       <h2 className="text-2xl font-semibold tracking-tight text-slate-800 dark:text-slate-100">
         Presupuestos
       </h2>
-      <div className="w-full bg-white border border-slate-200 shadow-sm rounded-2xl flex flex-col gap-4 p-6 dark:bg-slate-800 dark:border-slate-700">
+      <div className="w-full bg-white border border-slate-200 shadow-sm rounded-2xl flex flex-col gap-4 p-4 sm:p-6 dark:bg-slate-800 dark:border-slate-700">
         <button
           type="button"
           onClick={() => setOpenBudget(true)}

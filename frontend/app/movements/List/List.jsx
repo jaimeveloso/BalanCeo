@@ -27,7 +27,7 @@ function List() {
   return (
     <>
       <Banners />
-      <div className="flex items-center flex-col w-full px-6 pt-6 pb-10">
+      <div className="flex items-center flex-col w-full px-4 sm:px-6 pt-6 pb-10">
         <Image
           src="/rounded-balanceo.png"
           alt="logo"
@@ -35,7 +35,7 @@ function List() {
           className="absolute inset-0 w-full h-full object-contain opacity-[0.03] pointer-events-none z-0"
         />
 
-        <div className="relative z-10 flex flex-col w-full max-w-xl gap-5 rounded-2xl bg-white border border-slate-200 shadow-sm p-6 dark:bg-slate-800 dark:border-slate-700">
+        <div className="relative z-10 flex flex-col w-full max-w-xl gap-5 rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-6 dark:bg-slate-800 dark:border-slate-700">
           <div className="flex items-center justify-between">
             <Link href="/">
               <Button className="text-slate-400 hover:text-blue-700 hover:cursor-pointer transition-colors dark:text-slate-500 dark:hover:text-white">
@@ -52,13 +52,13 @@ function List() {
           {formData.map((data) => (
             <div
               key={data.id}
-              className={`flex justify-between items-center px-4 py-3 rounded-xl border ${movementTone(data.money)}`}
+              className={`flex justify-between items-center gap-3 px-4 py-3 rounded-xl border ${movementTone(data.money)}`}
             >
-              <div>
-                <p className="font-semibold">{data.title}</p>
-                <p className="text-sm opacity-70">{categoryLabel(data.category)}</p>
+              <div className="min-w-0">
+                <p className="font-semibold truncate">{data.title}</p>
+                <p className="text-sm opacity-70 truncate">{categoryLabel(data.category)}</p>
               </div>
-              <div className="flex gap-4 items-center">
+              <div className="flex shrink-0 gap-2 sm:gap-4 items-center">
                 <p className="font-semibold tabular-nums">
                   {formatMoney(data.money)}
                 </p>

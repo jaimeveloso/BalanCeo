@@ -1,22 +1,50 @@
 "use client"
-import { useState } from "react"
+import { useCallback, useContext, useEffect, useState } from "react"
 import { FinanceContext } from "./FinanceContext"
+import { AuthContext } from "./AuthContext"
 import { SCREENS } from "@/app/config/screens"
-import {
-  BACKEND_CALL_TIME,
-  BANNER_VISIBLE_TIME,
-} from "@/app/config/callTimes"
+import { BANNER_VISIBLE_TIME } from "@/app/config/callTimes"
+import { apiRequest } from "@/app/utils/apiClient"
 
-const NEXT_ID_NUMBER = 1
+const CENTS_PER_EURO = 100
+
+function showBanner(setBanner) {
+  setBanner(true)
+  setTimeout(() => setBanner(false), BANNER_VISIBLE_TIME)
+}
+
+function fromApi(movement) {
+  const euros = movement.amountCents / CENTS_PER_EURO
+  return {
+    id: movement._id,
+    title: movement.title,
+    category: movement.category,
+    money: movement.type === "expense" ? -euros : euros,
+    date: movement.date,
+    description: movement.description,
+  }
+}
+
+function toApi(movement) {
+  return {
+    title: movement.title,
+    category: movement.category,
+    amountCents: Math.round(Math.abs(movement.money) * CENTS_PER_EURO),
+    date: movement.date,
+    description: movement.description,
+  }
+}
 
 function FinanceProvider({ children }) {
+  const { user } = useContext(AuthContext)
   const [formData, setFormData] = useState([])
   const [detailMovement, setDetailMovement] = useState(null)
   const [selectedPage, setSelectedPage] = useState(SCREENS.LIST)
-  const [movementId, setMovementId] = useState(1)
   const [loading, setLoading] = useState(false)
   const [addedMovementBanner, setAddedMovementBanner] = useState(false)
   const [deletedMovementBanner, setDeletedMovementBanner] = useState(false)
+  const [errorBanner, setErrorBanner] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
   const [openCreate, setOpenCreate] = useState(false)
   const [isDark, setIsDark] = useState(false)
   const [budgets, setBudgets] = useState({})
@@ -32,9 +60,49 @@ function FinanceProvider({ children }) {
     })
   }
 
-  const addMovement = (movement) => {
-    setFormData((prev) => [...prev, movement])
-    setMovementId(movementId + NEXT_ID_NUMBER)
+  const showError = useCallback((message) => {
+    setErrorMessage(message)
+    showBanner(setErrorBanner)
+  }, [])
+
+  useEffect(() => {
+    if (!user) {
+      setFormData([])
+      setDetailMovement(null)
+      return
+    }
+    let cancelled = false
+    async function loadMovements() {
+      setLoading(true)
+      try {
+        const movements = await apiRequest("/movements")
+        if (!cancelled) setFormData(movements.map(fromApi))
+      } catch {
+        if (!cancelled) showError("No se pudieron cargar los movimientos")
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    loadMovements()
+    return () => {
+      cancelled = true
+    }
+  }, [user, showError])
+
+  async function addMovement(movement) {
+    setLoading(true)
+    try {
+      const created = await apiRequest("/movements", {
+        method: "POST",
+        body: toApi(movement),
+      })
+      setFormData((prev) => [...prev, fromApi(created)])
+      showBanner(setAddedMovementBanner)
+    } catch {
+      showError("No se pudo guardar el movimiento")
+    } finally {
+      setLoading(false)
+    }
   }
   function selectDetailMovement(data) {
     setDetailMovement(data)
@@ -42,18 +110,18 @@ function FinanceProvider({ children }) {
   function changeScreenAtMovement(page) {
     setSelectedPage(page)
   }
-  function deleteMovement(id) {
+  async function deleteMovement(id) {
     setLoading(true)
-    const deletedMove = formData.filter((movement) => movement.id !== id)
-    setFormData(deletedMove)
-    setDetailMovement((prev) => (prev?.id === id ? null : prev))
-    setTimeout(() => {
+    try {
+      await apiRequest(`/movements/${id}`, { method: "DELETE" })
+      setFormData((prev) => prev.filter((movement) => movement.id !== id))
+      setDetailMovement((prev) => (prev?.id === id ? null : prev))
+      showBanner(setDeletedMovementBanner)
+    } catch {
+      showError("No se pudo eliminar el movimiento")
+    } finally {
       setLoading(false)
-      setDeletedMovementBanner(true)
-      setTimeout(() => {
-        setDeletedMovementBanner(false)
-      }, BANNER_VISIBLE_TIME)
-    }, BACKEND_CALL_TIME)
+    }
   }
   const isDetailSelected = (id) => {
     return detailMovement?.id === id
@@ -69,7 +137,6 @@ function FinanceProvider({ children }) {
   return (
     <FinanceContext.Provider
       value={{
-        movementId,
         addMovement,
         deleteMovement,
         formData,
@@ -80,11 +147,10 @@ function FinanceProvider({ children }) {
         selectedPage,
         setSelectedPage,
         loading,
-        setLoading,
         addedMovementBanner,
-        setAddedMovementBanner,
         deletedMovementBanner,
-        setDeletedMovementBanner,
+        errorBanner,
+        errorMessage,
         isDetailSelected,
         handleDetailSelection,
         openCreate,

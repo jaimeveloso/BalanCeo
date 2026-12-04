@@ -6,7 +6,6 @@ import Input from "@/components/ui/Input/Input"
 import Select from "@/components/ui/Select/Select"
 import { FinanceContext } from "@/context/FinanceContext"
 import { expenseCategories, incomeCategories } from "@/app/config/categories"
-import { BACKEND_CALL_TIME, BANNER_VISIBLE_TIME } from "@/app/config/callTimes"
 
 function CreateMovement() {
   const [title, setTitle] = useState("")
@@ -15,31 +14,29 @@ function CreateMovement() {
   const [money, setMoney] = useState("")
   const [date, setDate] = useState("")
   const [typeOfMovement, setTypeOfMovement] = useState("expense")
-  const { addMovement, movementId, setAddedMovementBanner, loading, setLoading, setOpenCreate } =
-    useContext(FinanceContext)
+  const { addMovement, loading, setOpenCreate } = useContext(FinanceContext)
   const [errors, setErrors] = useState({})
   const clearError = (field) =>
     setErrors((prev) => (prev[field] ? { ...prev, [field]: false } : prev))
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const amount = Number(money.trim().replace(",", "."))
     const newErrors = {
       title: !title.trim(),
       category: !category,
       money: !money.trim() || !Number.isFinite(amount) || amount <= 0,
+      date: !date,
     }
     setErrors(newErrors)
     if (Object.values(newErrors).some(Boolean)) return
     const newData = {
-      id: movementId,
       title: title,
       category: category,
       money: typeOfMovement === "expense" ? -amount : amount,
       date: date,
       description: description,
     }
-    addMovement(newData)
-    addedMovement()
+    await addMovement(newData)
     resetForm()
   }
   function changeTypeOfMovement(type) {
@@ -56,16 +53,6 @@ function CreateMovement() {
     setTypeOfMovement("expense")
     setOpenCreate(false)
   }
-  const addedMovement = () => {
-    setLoading(true)
-    setTimeout(() => {
-      setLoading(false)
-      setAddedMovementBanner(true)
-      setTimeout(() => {
-        setAddedMovementBanner(false)
-      }, BANNER_VISIBLE_TIME)
-    }, BACKEND_CALL_TIME)
-  }
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === "Escape") setOpenCreate(false)
@@ -79,9 +66,9 @@ function CreateMovement() {
       onClick={(e) => {
         if (e.target === e.currentTarget) setOpenCreate(false)
       }}
-      className="fixed inset-0 z-50 flex justify-center items-center flex-col h-screen px-4 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto px-4 py-4 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-sm"
     >
-      <div className="flex flex-col w-full gap-4 max-w-md rounded-2xl bg-white border border-slate-200 shadow-xl p-6 dark:bg-slate-800 dark:border-slate-700">
+      <div className="my-auto mx-auto flex flex-col w-full gap-4 max-w-md rounded-2xl bg-white border border-slate-200 shadow-xl p-6 dark:bg-slate-800 dark:border-slate-700">
         <Button
           onClick={() => setOpenCreate(false)}
           className="self-start text-slate-400 hover:text-blue-700 hover:cursor-pointer transition-colors dark:text-slate-500 dark:hover:text-white"
@@ -129,7 +116,7 @@ function CreateMovement() {
               }}
               hasError={errors.title}
               value={title}
-              placeholder="Ej. Entradas"
+              placeholder={typeOfMovement === "income" ? "Ej. Nómina" : "Ej. Entradas"}
             />
           </div>
           <div className="flex flex-col items-center mb-2 ">
@@ -161,10 +148,14 @@ function CreateMovement() {
               type="text"
               onChange={(event) => setDescription(event.target.value)}
               value={description}
-              placeholder="Entradas para ver a Coldplay"
+              placeholder={
+                typeOfMovement === "income"
+                  ? "Aguinaldo de la abuela"
+                  : "Entradas para ver a Coldplay"
+              }
             />
           </div>
-          <div className="flex gap-3 mb-2">
+          <div className="flex flex-col gap-3 mb-2 sm:flex-row">
             <div className="flex flex-col flex-1">
               <Input
                 text="Cantidad"
@@ -186,6 +177,7 @@ function CreateMovement() {
                   setDate(event.target.value)
                   clearError("date")
                 }}
+                hasError={errors.date}
                 value={date}
               />
             </div>

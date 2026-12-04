@@ -55,9 +55,9 @@ function BudgetForm() {
       onClick={(e) => {
         if (e.target === e.currentTarget) setOpenBudget(false)
       }}
-      className="fixed inset-0 z-50 flex justify-center items-center flex-col h-screen px-4 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto px-4 py-4 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-sm"
     >
-      <div className="flex flex-col w-full gap-4 max-w-md rounded-2xl bg-white border border-slate-200 shadow-xl p-6 dark:bg-slate-800 dark:border-slate-700">
+      <div className="my-auto mx-auto flex flex-col w-full gap-4 max-w-md rounded-2xl bg-white border border-slate-200 shadow-xl p-6 dark:bg-slate-800 dark:border-slate-700">
         <Button
           onClick={() => setOpenBudget(false)}
           className="self-start text-slate-400 hover:text-blue-700 hover:cursor-pointer transition-colors dark:text-slate-500 dark:hover:text-white"
