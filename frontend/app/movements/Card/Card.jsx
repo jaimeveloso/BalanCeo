@@ -27,14 +27,14 @@ function Card() {
   return (
     <>
       <Banners />
-      <div className="flex items-center flex-col px-6 pt-6 pb-10">
+      <div className="flex items-center flex-col px-4 sm:px-6 pt-6 pb-10">
         <Image
           src="/rounded-balanceo.png"
           alt="logo"
           fill
           className="absolute inset-0 w-full h-full object-contain opacity-[0.03] pointer-events-none z-0"
         />
-        <div className="relative z-10 flex flex-col w-full max-w-xl gap-5 rounded-2xl bg-white border border-slate-200 shadow-sm p-6 dark:bg-slate-800 dark:border-slate-700">
+        <div className="relative z-10 flex flex-col w-full max-w-xl gap-5 rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-6 dark:bg-slate-800 dark:border-slate-700">
           <div className="flex items-center justify-between">
             <Link href="/">
               <Button className="text-slate-400 hover:text-blue-700 hover:cursor-pointer transition-colors dark:text-slate-500 dark:hover:text-white">
@@ -48,14 +48,14 @@ function Card() {
             Movimientos
           </h1>
           {formData.length === 0 && <EmptyMovements />}
-          <div className="grid w-full grid-cols-3 gap-3">
+          <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
             {formData.map((data) => (
               <div
                 key={data.id}
-                className={`flex flex-col items-center px-2 py-3 rounded-xl border ${movementTone(data.money)}`}
+                className={`flex flex-col items-center min-w-0 px-2 py-3 rounded-xl border ${movementTone(data.money)}`}
               >
-                <div className="flex flex-col items-center gap-1 py-2 text-center">
-                  <p className="font-semibold">{data.title}</p>
+                <div className="flex flex-col items-center gap-1 py-2 text-center max-w-full">
+                  <p className="font-semibold break-words max-w-full">{data.title}</p>
                   <p className="text-sm opacity-70">{categoryLabel(data.category)}</p>
                 </div>
                 <div className="flex flex-col gap-2 items-center">

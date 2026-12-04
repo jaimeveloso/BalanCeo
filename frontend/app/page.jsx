@@ -12,7 +12,7 @@ export default function Home() {
     <div className="bg-slate-100 min-h-screen flex flex-col dark:bg-slate-900">
       <Header />
       <Banners />
-      <main className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 px-6 pt-6 pb-10 relative">
+      <main className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 px-4 sm:px-6 pt-6 pb-10 relative">
         <Image
           src="/balanceodesign.png"
           alt="logo"

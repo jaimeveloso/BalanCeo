@@ -20,7 +20,7 @@ function Toast({ show, className, children }) {
 }
 
 function Banners() {
-  const { loading, addedMovementBanner, deletedMovementBanner } =
+  const { loading, addedMovementBanner, deletedMovementBanner, errorBanner, errorMessage } =
     useContext(FinanceContext)
   return (
     <div className="fixed inset-x-0 top-20 z-30 grid justify-items-center px-4 pointer-events-none">
@@ -41,6 +41,12 @@ function Banners() {
         className="rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-sm font-medium shadow-lg text-center px-5 py-2.5 dark:border-rose-500/30 dark:bg-rose-950 dark:text-rose-300"
       >
         Movimiento eliminado correctamente
+      </Toast>
+      <Toast
+        show={errorBanner}
+        className="rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-sm font-medium shadow-lg text-center px-5 py-2.5 dark:border-rose-500/30 dark:bg-rose-950 dark:text-rose-300"
+      >
+        {errorMessage}
       </Toast>
     </div>
   )
