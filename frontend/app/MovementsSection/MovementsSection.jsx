@@ -25,15 +25,13 @@ function MovementsSection() {
           </p>
         ) : (
           <>
-            {formData.slice(-3).map((data) => (
+            {formData.slice(0, 3).map((data) => (
               <div
                 key={data.id}
                 className={`flex justify-between items-center gap-3 px-4 py-4 rounded-xl border ${movementTone(data.money)}`}
               >
                 <p className="font-medium min-w-0 truncate">{data.title}</p>
-                <p className="font-semibold tabular-nums shrink-0">
-                  {formatMoney(data.money)}
-                </p>
+                <p className="font-semibold tabular-nums shrink-0">{formatMoney(data.money)}</p>
               </div>
             ))}
           </>

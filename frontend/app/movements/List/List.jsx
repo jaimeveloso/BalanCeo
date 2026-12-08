@@ -13,6 +13,7 @@ import ViewTabs from "@/components/ui/ViewTabs/ViewTabs"
 import { formatMoney } from "@/app/utils/formatMoney"
 import { categoryLabel } from "@/app/config/categories"
 import EmptyMovements from "../EmptyMovements/EmptyMovements"
+import LoadMoreButton from "../LoadMoreButton/LoadMoreButton"
 import { movementTone } from "@/app/utils/movementStyles"
 
 function List() {
@@ -84,6 +85,7 @@ function List() {
               </div>
             </div>
           ))}
+          <LoadMoreButton />
           {detailMovement && <DetailMovement />}
         </div>
       </div>
