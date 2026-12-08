@@ -31,7 +31,19 @@ const bearer = (token) => ({ Authorization: `Bearer ${token}` })
 const createMovement = (token, movement = validMovement) =>
   request(app).post("/movements").set(bearer(token)).send(movement)
 
-const getMovements = (token) => request(app).get("/movements").set(bearer(token))
+const getMovements = (token, query = {}) =>
+  request(app).get("/movements").set(bearer(token)).query(query)
+
+const titlesOf = (res) => res.body.data.map((movement) => movement.title)
+
+// Ordered by date, newest first: Doctor, Bus, Payroll, Lunch, Dinner
+const seedMovements = [
+  { ...validMovement, title: "Dinner", category: "food", amountCents: 2550, date: "2026-01-10" },
+  { ...validMovement, title: "Lunch", category: "food", amountCents: 1200, date: "2026-01-20" },
+  { ...validMovement, title: "Payroll", category: "payroll", amountCents: 150000, date: "2026-01-31" },
+  { ...validMovement, title: "Bus", category: "transport", amountCents: 300, date: "2026-02-05" },
+  { ...validMovement, title: "Doctor", category: "health", amountCents: 5000, date: "2026-03-01" },
+]
 
 const getMovement = (token, id) => request(app).get(`/movements/${id}`).set(bearer(token))
 
@@ -144,20 +156,168 @@ describe("Movements", () => {
   })
 
   describe("GET /movements", () => {
-    test("Returns an empty list when there are no movements", async () => {
+    test("Returns an empty page when there are no movements", async () => {
       const res = await getMovements(token)
 
       expect(res.status).toBe(200)
-      expect(res.body).toEqual([])
+      expect(res.body).toEqual({ data: [], total: 0, page: 1, limit: 10, totalPages: 0 })
     })
 
-    test("Returns the movements of the user", async () => {
-      await createMovement(token)
-      await createMovement(token, { ...validMovement, title: "Lunch" })
-      const res = await getMovements(token)
+    describe("with movements", () => {
+      beforeEach(async () => {
+        for (const movement of seedMovements) {
+          await createMovement(token, movement)
+        }
+      })
 
-      expect(res.status).toBe(200)
-      expect(res.body.map((movement) => movement.title).sort()).toEqual(["Dinner", "Lunch"])
+      test("Returns the movements of the user with the default pagination", async () => {
+        const res = await getMovements(token)
+
+        expect(res.status).toBe(200)
+        expect(res.body.total).toBe(5)
+        expect(res.body.page).toBe(1)
+        expect(res.body.limit).toBe(10)
+        expect(res.body.totalPages).toBe(1)
+        expect(res.body.data).toHaveLength(5)
+      })
+
+      describe("sorting", () => {
+        test("Newest first by default", async () => {
+          const res = await getMovements(token)
+
+          expect(titlesOf(res)).toEqual(["Doctor", "Bus", "Payroll", "Lunch", "Dinner"])
+        })
+
+        test("sort=asc returns the oldest first", async () => {
+          const res = await getMovements(token, { sort: "asc" })
+
+          expect(titlesOf(res)).toEqual(["Dinner", "Lunch", "Payroll", "Bus", "Doctor"])
+        })
+
+        test("sort=desc returns the newest first", async () => {
+          const res = await getMovements(token, { sort: "desc" })
+
+          expect(titlesOf(res)).toEqual(["Doctor", "Bus", "Payroll", "Lunch", "Dinner"])
+        })
+      })
+
+      describe("pagination", () => {
+        test("limit sets the size of the page", async () => {
+          const res = await getMovements(token, { limit: 2 })
+
+          expect(titlesOf(res)).toEqual(["Doctor", "Bus"])
+          expect(res.body.total).toBe(5)
+          expect(res.body.limit).toBe(2)
+          expect(res.body.totalPages).toBe(3)
+        })
+
+        test("page returns the following movements without repeating any", async () => {
+          const second = await getMovements(token, { limit: 2, page: 2 })
+          const third = await getMovements(token, { limit: 2, page: 3 })
+
+          expect(titlesOf(second)).toEqual(["Payroll", "Lunch"])
+          expect(second.body.page).toBe(2)
+          expect(titlesOf(third)).toEqual(["Dinner"])
+        })
+
+        test("A page beyond the last one is empty", async () => {
+          const res = await getMovements(token, { limit: 2, page: 99 })
+
+          expect(res.status).toBe(200)
+          expect(res.body.data).toEqual([])
+          expect(res.body.total).toBe(5)
+        })
+
+        test("limit is capped at the maximum", async () => {
+          const res = await getMovements(token, { limit: 999 })
+
+          expect(res.body.limit).toBe(50)
+        })
+
+        test("Movements with the same date are not repeated between pages", async () => {
+          await Movement.deleteMany({})
+          for (const title of ["A", "B", "C", "D"]) {
+            await createMovement(token, { ...validMovement, title, date: "2026-01-15" })
+          }
+          const first = await getMovements(token, { limit: 2, page: 1 })
+          const second = await getMovements(token, { limit: 2, page: 2 })
+          const ids = [...first.body.data, ...second.body.data].map((movement) => movement._id)
+
+          expect(new Set(ids).size).toBe(4)
+        })
+      })
+
+      describe("filters", () => {
+        test("category", async () => {
+          const res = await getMovements(token, { category: "food" })
+
+          expect(titlesOf(res)).toEqual(["Lunch", "Dinner"])
+          expect(res.body.total).toBe(2)
+        })
+
+        test("minAmount includes the limit", async () => {
+          const res = await getMovements(token, { minAmount: 2550 })
+
+          expect(titlesOf(res)).toEqual(["Doctor", "Payroll", "Dinner"])
+        })
+
+        test("maxAmount includes the limit", async () => {
+          const res = await getMovements(token, { maxAmount: 1200 })
+
+          expect(titlesOf(res)).toEqual(["Bus", "Lunch"])
+        })
+
+        test("minAmount and maxAmount together", async () => {
+          const res = await getMovements(token, { minAmount: 1200, maxAmount: 2550 })
+
+          expect(titlesOf(res)).toEqual(["Lunch", "Dinner"])
+        })
+
+        test("from includes the date", async () => {
+          const res = await getMovements(token, { from: "2026-01-31" })
+
+          expect(titlesOf(res)).toEqual(["Doctor", "Bus", "Payroll"])
+        })
+
+        test("to includes the date", async () => {
+          const res = await getMovements(token, { to: "2026-01-31" })
+
+          expect(titlesOf(res)).toEqual(["Payroll", "Lunch", "Dinner"])
+        })
+
+        test("from and to together", async () => {
+          const res = await getMovements(token, { from: "2026-01-15", to: "2026-01-31" })
+
+          expect(titlesOf(res)).toEqual(["Payroll", "Lunch"])
+        })
+
+        test("Combined filters", async () => {
+          const res = await getMovements(token, {
+            category: "food",
+            minAmount: 2000,
+            from: "2026-01-01",
+            to: "2026-01-31",
+          })
+
+          expect(titlesOf(res)).toEqual(["Dinner"])
+          expect(res.body.total).toBe(1)
+        })
+
+        test("Filters without results return an empty page", async () => {
+          const res = await getMovements(token, { category: "health", maxAmount: 100 })
+
+          expect(res.status).toBe(200)
+          expect(res.body).toEqual({ data: [], total: 0, page: 1, limit: 10, totalPages: 0 })
+        })
+
+        test("total and totalPages count the filtered movements", async () => {
+          const res = await getMovements(token, { category: "food", limit: 1 })
+
+          expect(res.body.data).toHaveLength(1)
+          expect(res.body.total).toBe(2)
+          expect(res.body.totalPages).toBe(2)
+        })
+      })
     })
   })
 
@@ -294,7 +454,16 @@ describe("Movements", () => {
       const res = await getMovements(otherToken)
 
       expect(res.status).toBe(200)
-      expect(res.body).toEqual([])
+      expect(res.body.data).toEqual([])
+      expect(res.body.total).toBe(0)
+    })
+
+    test("Filters and pagination only count the movements of the user", async () => {
+      await createMovement(otherToken, { ...validMovement, title: "Other lunch" })
+      const res = await getMovements(otherToken, { category: "food", limit: 1 })
+
+      expect(titlesOf(res)).toEqual(["Other lunch"])
+      expect(res.body.total).toBe(1)
     })
 
     test("Cannot read a movement of another user", async () => {
