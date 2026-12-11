@@ -39,6 +39,14 @@ const isPositiveNumber = () => (value) => {
   return null
 }
 
+const isPositiveNumInParam = () => (value) => {
+  const number = Number(value)
+  if (!Number.isInteger(number) || value <= 0) {
+    return `${value} must be a positive number`
+  }
+  return null
+}
+
 const isCategory = () => (value) => {
   if (!Object.values(categories).flat().includes(value)) {
     return `Category ${value} does not exist`
@@ -49,6 +57,13 @@ const isCategory = () => (value) => {
 const isDate = () => (value) => {
   if (new Date(value).toString() === "Invalid Date") {
     return "Invalid date"
+  }
+  return null
+}
+
+const isSort = () => (value) => {
+  if (!["asc", "desc"].includes(value)) {
+    return `Sort must be ascending ("asc") or descending ("desc")`
   }
   return null
 }
@@ -78,6 +93,23 @@ function validateBody(schema) {
   }
 }
 
+function validateQuery(schema) {
+  return (req, res, next) => {
+    const data = req.query
+    const presentSchema = {}
+    for (const field in schema) {
+      if (data[field]) {
+        presentSchema[field] = schema[field]
+      }
+    }
+    const errors = validate(data, presentSchema)
+    if (Object.keys(errors).length > 0) {
+      return res.status(422).json({ errors })
+    }
+    next()
+  }
+}
+
 const registerSchema = {
   name: [required(), maxLength(100)],
   email: [required(), isEmail()],
@@ -97,9 +129,21 @@ const movementSchema = {
   date: [required(), isDate()],
 }
 
+const movementQuerySchema = {
+  page: [isPositiveNumInParam()],
+  limit: [isPositiveNumInParam()],
+  minAmount: [isPositiveNumInParam()],
+  maxAmount: [isPositiveNumInParam()],
+  sort: [isSort()],
+  category: [isCategory()],
+  from: [isDate()],
+  to: [isDate()],
+}
+
 module.exports = {
   validate,
   validateBody,
+  validateQuery,
   required,
   minLength,
   maxLength,
@@ -107,7 +151,10 @@ module.exports = {
   registerSchema,
   loginSchema,
   movementSchema,
+  movementQuerySchema,
   isPositiveNumber,
   isCategory,
   isDate,
+  isSort,
+  isPositiveNumInParam,
 }

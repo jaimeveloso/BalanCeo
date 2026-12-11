@@ -163,6 +163,61 @@ describe("Movements", () => {
       expect(res.body).toEqual({ data: [], total: 0, page: 1, limit: 10, totalPages: 0 })
     })
 
+    describe("query validation", () => {
+      test.each([
+        ["a negative page", "page", "-1"],
+        ["a page that is zero", "page", "0"],
+        ["a page that is not a number", "page", "abc"],
+        ["a page with decimals", "page", "1.5"],
+        ["a limit that is zero", "limit", "0"],
+        ["a negative limit", "limit", "-5"],
+        ["a limit with decimals", "limit", "2.5"],
+        ["a negative minAmount", "minAmount", "-5"],
+        ["a minAmount with decimals", "minAmount", "10.5"],
+        ["a maxAmount that is not a number", "maxAmount", "abc"],
+        ["an unknown sort", "sort", "hello"],
+        ["an unknown category", "category", "pizza"],
+        ["a from that is not a date", "from", "hello"],
+        ["a to that is not a date", "to", "hello"],
+      ])("Rejects %s", async (_case, field, value) => {
+        const res = await getMovements(token, { [field]: value })
+
+        expect(res.status).toBe(422)
+        expect(Object.keys(res.body.errors)).toEqual([field])
+      })
+
+      test.each(["page", "limit", "sort", "category"])("Rejects a repeated %s", async (field) => {
+        const values = { page: "1", limit: "2", sort: "asc", category: "food" }
+        const res = await request(app)
+          .get(`/movements?${field}=${values[field]}&${field}=${values[field]}`)
+          .set(bearer(token))
+
+        expect(res.status).toBe(422)
+        expect(Object.keys(res.body.errors)).toEqual([field])
+      })
+
+      test("Reports every invalid parameter", async () => {
+        const res = await getMovements(token, { page: "abc", sort: "hello", from: "hello" })
+
+        expect(res.status).toBe(422)
+        expect(Object.keys(res.body.errors).sort()).toEqual(["from", "page", "sort"])
+      })
+
+      test("Empty parameters are ignored", async () => {
+        const res = await getMovements(token, { page: "", limit: "", category: "", from: "" })
+
+        expect(res.status).toBe(200)
+        expect(res.body.page).toBe(1)
+        expect(res.body.limit).toBe(10)
+      })
+
+      test("Unknown parameters are ignored", async () => {
+        const res = await getMovements(token, { foo: "bar" })
+
+        expect(res.status).toBe(200)
+      })
+    })
+
     describe("with movements", () => {
       beforeEach(async () => {
         for (const movement of seedMovements) {
