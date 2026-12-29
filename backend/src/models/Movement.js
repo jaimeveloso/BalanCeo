@@ -43,6 +43,10 @@ const movementSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    budgetId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Budget",
+    },
   },
   {
     timestamps: true,
