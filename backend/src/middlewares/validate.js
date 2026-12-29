@@ -68,6 +68,23 @@ const isSort = () => (value) => {
   return null
 }
 
+const isBudgetType = () => (value) => {
+  if (!["monthly", "general"].includes(value)) {
+    return "Budget must be monthly or general"
+  }
+  return null
+}
+
+const isCategoryExpense = () => (value) => {
+  if (value === null || value === undefined) {
+    return null
+  }
+  if (!categories.expense.includes(value)) {
+    return `Category ${value} does not exist`
+  }
+  return null
+}
+
 function validate(data, schema) {
   const errors = {}
   for (const field in schema) {
@@ -140,6 +157,19 @@ const movementQuerySchema = {
   to: [isDate()],
 }
 
+const budgetSchema = {
+  type: [required(), isBudgetType()],
+  limitCents: [required(), isPositiveNumber()],
+  category: [isCategoryExpense()],
+  name: [maxLength(100)],
+}
+
+const budgetUpdateSchema = {
+  limitCents: [required(), isPositiveNumber()],
+  category: [isCategoryExpense()],
+  name: [maxLength(100)],
+}
+
 module.exports = {
   validate,
   validateBody,
@@ -152,6 +182,8 @@ module.exports = {
   loginSchema,
   movementSchema,
   movementQuerySchema,
+  budgetSchema,
+  budgetUpdateSchema,
   isPositiveNumber,
   isCategory,
   isDate,
