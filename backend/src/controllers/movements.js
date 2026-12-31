@@ -1,5 +1,6 @@
 const asyncHandler = require("../utils/asyncHandler")
 const Movement = require("../models/Movement")
+const Budget = require("../models/Budget")
 const categories = require("../config/categories")
 const MAX_LIMIT = 50
 const DEFAULT_LIMIT = 10
@@ -39,6 +40,20 @@ function buildFilter(userId, query) {
   return filter
 }
 
+async function checkBudget(budgetId, category, userId) {
+  if (getType(category) !== "expense") {
+    return { status: 400, message: "Category must be expense" }
+  }
+  const budget = await Budget.findOne({ _id: budgetId, userId: userId })
+  if (!budget) {
+    return { status: 404, message: "Budget does not exist" }
+  }
+  if (budget.type !== "general") {
+    return { status: 400, message: "Budget must be general" }
+  }
+  return null
+}
+
 const getAll = asyncHandler(async (req, res) => {
   const filter = buildFilter(req.user.id, req.query)
   const { sort, page, limit } = req.query
@@ -71,15 +86,23 @@ const getById = asyncHandler(async (req, res) => {
 })
 
 const create = asyncHandler(async (req, res) => {
-  const { title, description, category, amountCents, date } = req.body
+  const { title, description, category, amountCents, date, budgetId } = req.body
+  const { id: userId } = req.user
+  if (budgetId) {
+    const error = await checkBudget(budgetId, category, userId)
+    if (error) {
+      return res.status(error.status).json({ error: error.message })
+    }
+  }
   const movement = await Movement.create({
-    userId: req.user.id,
+    userId,
     title,
     description,
     category,
     type: getType(category),
     amountCents,
     date,
+    budgetId,
   })
   return res.status(201).json(movement)
 })
@@ -91,13 +114,20 @@ const update = asyncHandler(async (req, res) => {
   if (!movement) {
     return res.status(404).json({ error: "Movement does not exist" })
   }
-  const { title, description, category, amountCents, date } = req.body
+  const { title, description, category, amountCents, date, budgetId } = req.body
+  if (budgetId) {
+    const error = await checkBudget(budgetId, category, userId)
+    if (error) {
+      return res.status(error.status).json({ error: error.message })
+    }
+  }
   movement.title = title
   movement.description = description
   movement.category = category
   movement.type = getType(category)
   movement.amountCents = amountCents
   movement.date = date
+  movement.budgetId = budgetId
   await movement.save()
   return res.status(200).json(movement)
 })
