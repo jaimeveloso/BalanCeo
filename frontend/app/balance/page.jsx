@@ -36,7 +36,7 @@ function BalanceBoard() {
         fill
         className="absolute inset-0 w-full h-full object-contain opacity-[0.03] pointer-events-none z-0"
       />
-      <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col gap-6 px-6 pt-6 pb-10 text-slate-900 dark:text-slate-100">
+      <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col gap-6 px-6 pt-6 pb-10 max-sm:pb-20 text-slate-900 dark:text-slate-100">
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center">
             <Button className="text-slate-400 hover:text-blue-700 hover:cursor-pointer transition-colors dark:text-slate-500 dark:hover:text-white">
