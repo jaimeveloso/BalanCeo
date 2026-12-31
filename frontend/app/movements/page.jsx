@@ -21,13 +21,13 @@ function Movements() {
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
       {selectedPage === SCREENS.LIST && (
-        <div className="min-h-screen">
+        <div className="min-h-screen max-sm:pb-20">
           <Header />
           <List />
         </div>
       )}
       {selectedPage === SCREENS.CARD && (
-        <div className="min-h-screen">
+        <div className="min-h-screen max-sm:pb-20">
           <Header />
           <Card />
         </div>
